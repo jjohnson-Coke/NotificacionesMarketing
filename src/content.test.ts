@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asIs, correosMarketingHoy, datos, journey, lineaDelTiempo, toBe } from './content';
+import { asIs, FECHA_VALIDACION, correosMarketingHoy, datos, journey, lineaDelTiempo, toBe } from './content';
 
 /** Expande «115 y 123–131» → [115, 123, …, 131]. */
 function expandirRangoTexto(texto: string): number[] {
@@ -94,8 +94,9 @@ describe('Journey', () => {
     expect([...equipos].sort()).toEqual([...datos.asIs.equipos].sort());
     expect(equipos.size).toBe(4);
   });
-  it('4 acuerdos y el de fecha usa el marcador {fecha}', () => {
-    expect(journey.acuerdos).toHaveLength(4);
-    expect(journey.acuerdos[3].texto).toContain('{fecha}');
+  it('2 acuerdos (dueños y fecha) y el de fecha usa el marcador {fecha}', () => {
+    expect(journey.acuerdos.map((a) => a.titulo)).toEqual(['Confirmar dueños', 'Fecha de validación']);
+    expect(journey.acuerdos[1].texto).toContain('{fecha}');
+    expect(FECHA_VALIDACION).toBe('9 de diciembre');
   });
 });

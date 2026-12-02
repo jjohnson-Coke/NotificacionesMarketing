@@ -18,7 +18,7 @@ export const PCT = ' %';
  * Déjala en `null` mientras no se defina: en pantalla se verá «[fecha]» resaltado en violeta.
  * Ejemplo: export const FECHA_VALIDACION: string | null = '12 de diciembre';
  */
-export const FECHA_VALIDACION: string | null = null;
+export const FECHA_VALIDACION: string | null = '9 de diciembre';
 export const FECHA_PLACEHOLDER = '[fecha]';
 
 export const marca = {
@@ -240,16 +240,8 @@ export const journey = {
   subtitulo: 'Lo que necesitamos de Marketing',
   acuerdos: [
     {
-      titulo: 'Validar las fichas',
-      texto: 'Revisar en «VERSIÓN PULIDA» el flujo de 6 correos y marcar lo que no sea viable.',
-    },
-    {
       titulo: 'Confirmar dueños',
       texto: 'Un responsable por cada envío, sin correos huérfanos.',
-    },
-    {
-      titulo: 'Priorizar',
-      texto: 'Definir con qué cambios arrancamos y cuáles necesitan apoyo de plataforma.',
     },
     {
       titulo: 'Fecha de validación',

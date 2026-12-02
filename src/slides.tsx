@@ -324,7 +324,7 @@ export function Journey() {
         ))}
       </motion.div>
       <motion.h3 variants={item} className="subtitulo">{journey.subtitulo}</motion.h3>
-      <div className="acuerdos">
+      <div className="acuerdos" style={{ gridTemplateColumns: `repeat(${journey.acuerdos.length}, 1fr)` }}>
         {journey.acuerdos.map((a, i) => (
           <motion.div key={a.titulo} variants={item} className="card acuerdo">
             <div className="num">{String(i + 1).padStart(2, '0')}</div>
