@@ -267,15 +267,15 @@ function Flecha() {
   );
 }
 
-function SecuenciaMini({ n, delay }: { n: number; delay: number }) {
-  const W = 560;
+function SecuenciaMini({ n, etiqueta, delay }: { n: number; etiqueta: string; delay: number }) {
   const s = 52;
-  const paso = (W - s) / (n - 1);
+  const paso = 100; // mismo espaciado en las dos filas
   return (
-    <div className="secuencia" aria-label={`${n} correos en secuencia`} role="img">
-      <div style={{ position: 'relative', width: W, height: 84 }}>
+    <div className="secuencia" aria-label={`${etiqueta}: ${n} correos en secuencia`} role="img">
+      <div style={{ fontSize: 20, fontWeight: 700, color: '#1A2340', marginBottom: 10 }}>{etiqueta}</div>
+      <div style={{ position: 'relative', width: (n - 1) * paso + s, height: 84 }}>
         <motion.div
-          style={{ position: 'absolute', left: s / 2, right: s / 2, top: 17, height: 4, borderRadius: 2, background: '#00A9CE', transformOrigin: '0 50%' }}
+          style={{ position: 'absolute', left: s / 2, width: (n - 1) * paso, top: 17, height: 4, borderRadius: 2, background: '#00A9CE', transformOrigin: '0 50%' }}
           initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.9, delay, ease: EASE }}
         />
         {Array.from({ length: n }, (_, i) => (
@@ -328,7 +328,9 @@ export function LineaDelTiempo() {
                     );
                   })}
                 </div>
-                {col.principal && <SecuenciaMini n={lineaDelTiempo.pasosFlujo} delay={0.9} />}
+                {col.principal && lineaDelTiempo.secuencias.map((q, qi) => (
+                  <SecuenciaMini key={q.etiqueta} n={q.correos} etiqueta={q.etiqueta} delay={0.9 + qi * 0.5} />
+                ))}
               </motion.div>
             </Fragment>
           );

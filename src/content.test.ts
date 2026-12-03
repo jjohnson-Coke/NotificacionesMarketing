@@ -72,7 +72,15 @@ describe('To Be', () => {
     expect(toBe.decision.valor).toBe(2);
     expect(toBe.franja.map((c) => c.valor)).toEqual([2, 7, 2]);
     expect(toBe.franja[1].texto).toContain(`(${t.folleto.correos} + 1)`);
-    expect(lineaDelTiempo.pasosFlujo).toBe(6);
+    expect(lineaDelTiempo.secuencias.map((q) => q.correos)).toEqual([6, 4]);
+  });
+  it('slides 4 y 5 hablan de 2 flujos, ya no de 1', () => {
+    const col = lineaDelTiempo.columnas[0];
+    expect(lineaDelTiempo.titulo).toContain(`${t.flujos} flujos`);
+    expect(col.subtitulo).toBe(`Marketing · ${t.flujos} flujos`);
+    expect(col.momentos[0].nombre).toContain(`Folleto (${t.folleto.correos} correos) y Asesor (${t.asesor.correos} correos)`);
+    expect(journey.etapas[0].detalle).toBe(`${t.flujos} flujos`);
+    expect(toBe.notas).not.toContain('un solo flujo de 6');
   });
 });
 

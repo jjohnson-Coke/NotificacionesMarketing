@@ -148,7 +148,7 @@ export const toBe = {
     },
   ] as Cifra[],
   notas:
-    '≈12 min. El cambio para Marketing es ligero: los 10 correos se vuelven un solo flujo de 6, disparado al descargar el folleto o pedir asesor. Punto a validar: la coordinación con Comercial, que en las primeras 24 h contacta al prospecto. Pregunta directa: ¿algo de esto no es viable? Nota: en la radiografía Marketing aparece con 0 correos que requieren ajuste, aunque en el To Be se fusionan; aclararlo si sale. Ya no es un solo flujo: son 2, con reglas de salida. Si la persona pide asesor desde el CTA de un correo del folleto, sale y solo le llega el último correo del flujo de asesor, así que nunca pasa de 7. Solo si lo pide por fuera, en el sitio u otro canal, el flujo de asesor empieza desde el correo 1.',
+    '≈12 min. El cambio para Marketing es ligero: los 10 correos se ordenan en 2 flujos: Folleto (6 correos), al descargar el folleto, y Asesor (4 correos), al pedir asesor. Punto a validar: la coordinación con Comercial, que en las primeras 24 h contacta al prospecto. Pregunta directa: ¿algo de esto no es viable? Nota: en la radiografía Marketing aparece con 0 correos que requieren ajuste, aunque en el To Be se fusionan; aclararlo si sale. Ya no es un solo flujo: son 2, con reglas de salida. Si la persona pide asesor desde el CTA de un correo del folleto, sale y solo le llega el último correo del flujo de asesor, así que nunca pasa de 7. Solo si lo pide por fuera, en el sitio u otro canal, el flujo de asesor empieza desde el correo 1.',
 };
 
 /** [P] principal · [C] contexto (otro equipo). */
@@ -171,17 +171,17 @@ export interface Columna {
 export const lineaDelTiempo = {
   nav: 'Tu línea del tiempo',
   etiqueta: '3 · TU LÍNEA DEL TIEMPO',
-  titulo: 'Dónde viven tus correos',
+  titulo: 'Tus correos se mantienen en 2 flujos',
   columnas: [
     {
       etapa: 'Descubrimiento',
-      subtitulo: 'Marketing · 1 flujo',
+      subtitulo: 'Marketing · 2 flujos',
       principal: true,
       momentos: [
         {
           tipo: 'P',
           equipo: 'Marketing',
-          nombre: 'Flujo único de Marketing: 6 correos espaciados',
+          nombre: '2 flujos de Marketing: Folleto (6 correos) y Asesor (4 correos)',
           disparador: 'al descargar el folleto o pedir asesor (hoy correos 115 y 123–131)',
         },
       ],
@@ -219,15 +219,17 @@ export const lineaDelTiempo = {
       ],
     },
   ] as Columna[],
-  /** Pasos de la mini secuencia dentro del flujo de Marketing (sin nombres ni tiempos inventados). */
-  pasosFlujo: datos.toBe.folleto.correos,
-  etiquetaPaso: 'Correo',
+  /** Mini secuencias dentro de la columna de Marketing (mismos datos que la slide To Be). */
+  secuencias: [
+    { etiqueta: 'Folleto', correos: datos.toBe.folleto.correos },
+    { etiqueta: 'Asesor', correos: datos.toBe.asesor.correos },
+  ],
   leyenda: {
     principal: 'Línea continua: principal, la reciben todos',
     contexto: 'Gris: otros equipos, como contexto',
   },
   notas:
-    '≈3 min. Ubica el flujo de Marketing al inicio del journey y muestra en gris lo que viene después (Comercial), para acordar que el flujo y el primer contacto del asesor no se pisen.',
+    '≈3 min. Ubica los 2 flujos de Marketing al inicio del journey y muestra en gris lo que viene después (Comercial), para acordar que los flujos y el primer contacto del asesor no se pisen.',
 };
 
 export interface Etapa {
@@ -242,7 +244,7 @@ export const journey = {
   etiqueta: '4 · TU TRAMO DEL JOURNEY',
   titulo: 'Un solo journey, cuatro equipos',
   etapas: [
-    { nombre: 'Descubrimiento', equipos: ['Marketing'], detalle: '1 flujo', marketing: true },
+    { nombre: 'Descubrimiento', equipos: ['Marketing'], detalle: '2 flujos', marketing: true },
     { nombre: 'Exploración', equipos: ['Comercial'], marketing: false },
     { nombre: 'Definición', equipos: ['Comercial'], marketing: false },
     { nombre: 'Vivencia de propuesta de valor', equipos: ['Vivencia', 'Normatividad'], marketing: false },

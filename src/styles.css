@@ -102,7 +102,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .franja-datos p { font-size: 24px; line-height: 1.3; font-weight: 500; color: var(--texto2); }
 
 /* ---------- Slide 4 ---------- */
-.s4 { display: grid; grid-template-columns: 1.55fr 64px 1fr 64px 1fr; margin-top: 80px; align-items: start; }
+.s4 { display: grid; grid-template-columns: 1.55fr 64px 1fr 64px 1fr; margin-top: 48px; align-items: start; }
 .col { display: flex; flex-direction: column; padding: 32px 36px; border-radius: 24px; }
 .col--principal { background: #fff; border: 2px solid var(--borde); box-shadow: 0 10px 30px rgba(26,35,64,0.06); }
 .col--ctx { background: transparent; border: 2px dashed transparent; }
@@ -121,9 +121,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .momento--P .nombre { font-weight: 800; color: var(--navy); }
 .momento--C .linea { background: var(--gris); }
 .momento--C .nombre { font-weight: 600; color: var(--texto2); }
-.secuencia { margin-top: 40px; }
+.secuencia { margin-top: 28px; }
+.secuencia + .secuencia { margin-top: 12px; }
 .flecha-col { display: flex; justify-content: center; padding-top: 52px; }
-.leyenda { display: flex; gap: 56px; margin-top: 80px; font-size: 22px; font-weight: 500; color: var(--texto2); }
+.leyenda { display: flex; gap: 56px; margin-top: 40px; font-size: 22px; font-weight: 500; color: var(--texto2); }
 .leyenda span { display: inline-flex; align-items: center; gap: 14px; }
 .leyenda i { display: inline-block; width: 44px; height: 6px; border-radius: 3px; }
 
