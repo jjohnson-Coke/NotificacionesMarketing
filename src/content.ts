@@ -54,9 +54,13 @@ export const datos = {
     },
   },
   toBe: {
-    flujos: 1,
-    correosEnFlujo: 6,
-    disparos: 1,
+    flujos: 2,
+    folleto: { correos: 6, dias: [1, 2, 4, 7, 10, 15] },
+    asesor: { correos: 4, dias: [1, 2, 4, 7] },
+    /** Desde el CTA de un correo del folleto solo llega el último correo del flujo de asesor. */
+    correoAsesorTrasCta: 4,
+    maximoPorPersona: 7,
+    salidas: 2,
   },
 };
 
@@ -102,19 +106,24 @@ export const asIs = {
 export const toBe = {
   nav: 'Antes → después',
   etiqueta: '2 · ANTES → DESPUÉS (TO BE)',
-  titulo: 'De 10 correos sueltos a 1 flujo',
+  titulo: 'De 10 correos sueltos a 2 flujos ordenados',
   animacion: {
     desde: datos.asIs.marketing.correos,
-    hasta: datos.toBe.correosEnFlujo,
-    leyendaAntes: 'correos hoy',
-    leyendaDespues: 'correos en un solo flujo',
+    hasta: datos.toBe.maximoPorPersona,
+    leyendaAntes: '10 correos hoy',
+    leyendaDespues: 'máximo 7 por persona dentro de los flujos',
+    filaFolleto: 'Folleto · días 1, 2, 4, 7, 10 y 15',
+    filaAsesor: 'Asesor · días 1, 2, 4 y 7',
+    flecha: 'CTA del folleto → solo el correo 4',
+    /** Etiqueta que aparece sobre el correo 4 de asesor cuando se ilumina. */
+    etiquetaCorreoFinal: 'correo 7',
     pistaRepetir: 'Clic para repetir',
   },
   decision: {
-    titulo: 'Fusionar',
+    titulo: 'Rediseñar',
     valor: datos.toBe.flujos,
     texto:
-      'Los 10 correos de hoy (115 y 123–131) se ordenan en un solo flujo de 6 correos espaciados en HubSpot.',
+      'Los 10 correos de hoy (115 y 123–131) se ordenan en 2 flujos con reglas de salida en HubSpot: Folleto (6 correos en 15 días) y Asesor (4 correos en 7 días). Ya no corren en paralelo ni repiten asuntos.',
   },
   contexto: [
     {
@@ -130,12 +139,16 @@ export const toBe = {
     },
   ],
   franja: [
-    { valor: datos.toBe.flujos, texto: 'flujo único de Marketing' },
-    { valor: datos.toBe.correosEnFlujo, texto: 'correos espaciados' },
-    { valor: datos.toBe.disparos, texto: 'disparo: descargar el folleto o pedir asesor' },
+    { valor: datos.toBe.flujos, texto: 'flujos con reglas de salida: Folleto y Asesor' },
+    { valor: datos.toBe.maximoPorPersona, texto: 'correos máximo dentro de los flujos (6 + 1)' },
+    {
+      valor: datos.toBe.salidas,
+      texto:
+        'salidas: desde el correo del folleto → solo el correo 4 de asesor · por fuera → el flujo de asesor desde el correo 1',
+    },
   ] as Cifra[],
   notas:
-    '≈12 min. El cambio para Marketing es ligero: los 10 correos se vuelven un solo flujo de 6, disparado al descargar el folleto o pedir asesor. Punto a validar: la coordinación con Comercial, que en las primeras 24 h contacta al prospecto. Pregunta directa: ¿algo de esto no es viable? Nota: en la radiografía Marketing aparece con 0 correos que requieren ajuste, aunque en el To Be se fusionan; aclararlo si sale.',
+    '≈12 min. El cambio para Marketing es ligero: los 10 correos se vuelven un solo flujo de 6, disparado al descargar el folleto o pedir asesor. Punto a validar: la coordinación con Comercial, que en las primeras 24 h contacta al prospecto. Pregunta directa: ¿algo de esto no es viable? Nota: en la radiografía Marketing aparece con 0 correos que requieren ajuste, aunque en el To Be se fusionan; aclararlo si sale. Ya no es un solo flujo: son 2, con reglas de salida. Si la persona pide asesor desde el CTA de un correo del folleto, sale y solo le llega el último correo del flujo de asesor, así que nunca pasa de 7. Solo si lo pide por fuera, en el sitio u otro canal, el flujo de asesor empieza desde el correo 1.',
 };
 
 /** [P] principal · [C] contexto (otro equipo). */
@@ -207,7 +220,7 @@ export const lineaDelTiempo = {
     },
   ] as Columna[],
   /** Pasos de la mini secuencia dentro del flujo de Marketing (sin nombres ni tiempos inventados). */
-  pasosFlujo: datos.toBe.correosEnFlujo,
+  pasosFlujo: datos.toBe.folleto.correos,
   etiquetaPaso: 'Correo',
   leyenda: {
     principal: 'Línea continua: principal, la reciben todos',

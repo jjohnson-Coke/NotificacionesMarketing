@@ -45,12 +45,33 @@ describe('As Is de Marketing', () => {
 });
 
 describe('To Be', () => {
-  it('1 flujo de 6 correos con 1 disparo', () => {
-    expect(datos.toBe).toEqual({ flujos: 1, correosEnFlujo: 6, disparos: 1 });
-    expect(toBe.decision.valor).toBe(1);
-    expect(toBe.franja.map((c) => c.valor)).toEqual([1, 6, 1]);
-    expect(toBe.animacion).toMatchObject({ desde: 10, hasta: 6 });
-    expect(toBe.decision.texto).toContain('flujo de 6 correos');
+  const t = datos.toBe;
+  const listaDias = (d: number[]) => `${d.slice(0, -1).join(', ')} y ${d[d.length - 1]}`;
+  it('2 flujos: Folleto (6 correos en 15 días) y Asesor (4 correos en 7 días)', () => {
+    expect(t.flujos).toBe(2);
+    expect(t.folleto.dias).toHaveLength(t.folleto.correos);
+    expect(t.asesor.dias).toHaveLength(t.asesor.correos);
+    expect(toBe.decision.texto).toContain(`Folleto (${t.folleto.correos} correos en ${t.folleto.dias.at(-1)} días)`);
+    expect(toBe.decision.texto).toContain(`Asesor (${t.asesor.correos} correos en ${t.asesor.dias.at(-1)} días)`);
+    expect(toBe.decision.texto).toContain(`en ${t.flujos} flujos`);
+    expect(toBe.titulo).toContain(`a ${t.flujos} flujos`);
+  });
+  it('las etiquetas de las filas coinciden con los días', () => {
+    expect(toBe.animacion.filaFolleto).toBe(`Folleto · días ${listaDias(t.folleto.dias)}`);
+    expect(toBe.animacion.filaAsesor).toBe(`Asesor · días ${listaDias(t.asesor.dias)}`);
+  });
+  it('máximo 7 por persona = 6 del folleto + solo el último de asesor', () => {
+    expect(t.correoAsesorTrasCta).toBe(t.asesor.correos);
+    expect(t.maximoPorPersona).toBe(t.folleto.correos + 1);
+    expect(t.maximoPorPersona).toBe(7);
+    expect(toBe.animacion).toMatchObject({ desde: 10, hasta: 7 });
+    expect(toBe.animacion.flecha).toContain(`correo ${t.correoAsesorTrasCta}`);
+    expect(toBe.animacion.etiquetaCorreoFinal).toBe(`correo ${t.maximoPorPersona}`);
+  });
+  it('franja: 2 · 7 · 2', () => {
+    expect(toBe.decision.valor).toBe(2);
+    expect(toBe.franja.map((c) => c.valor)).toEqual([2, 7, 2]);
+    expect(toBe.franja[1].texto).toContain(`(${t.folleto.correos} + 1)`);
     expect(lineaDelTiempo.pasosFlujo).toBe(6);
   });
 });

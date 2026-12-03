@@ -79,10 +79,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* ---------- Slide 3 ---------- */
 .s3 { display: grid; grid-template-columns: 780px 1fr; gap: 40px; flex: 1; min-height: 0; margin-top: 40px; }
 .flow-panel { position: relative; display: flex; flex-direction: column; padding: 36px 40px; cursor: pointer; overflow: hidden; }
-.flow-area { position: relative; height: 270px; }
+.flow-area { position: relative; height: 294px; }
+.flow-area svg rect { transition: fill .35s ease; }
 .flow-numero { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
 .flow-numero .cifra { font-size: 130px; color: var(--cian); }
-.leyenda-flujo { white-space: nowrap; font-size: 28px; line-height: 1.35; font-weight: 500; }
+.leyenda-flujo { font-size: 28px; line-height: 1.35; font-weight: 500; }
 .leyenda-flujo span { transition: color .5s var(--ease), opacity .5s var(--ease); }
 .pista { position: absolute; top: 30px; right: 36px; font-size: 18px; color: rgba(255,255,255,0.7); }
 .s3-derecha { display: flex; flex-direction: column; gap: 20px; }
@@ -94,7 +95,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .ctx .ico { flex: none; width: 52px; height: 52px; border-radius: 14px; background: #eaf0f7; display: grid; place-items: center; }
 .ctx h3 { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
 .ctx p { font-size: 24px; line-height: 1.35; color: var(--texto2); }
-.franja-datos { display: grid; grid-template-columns: 1fr 1fr 1.6fr; margin-top: 28px; padding: 18px 0; }
+.franja-datos { display: grid; grid-template-columns: 1fr 1fr 2fr; margin-top: 28px; padding: 18px 0; }
 .franja-datos > div { display: flex; align-items: center; gap: 22px; padding: 0 40px; }
 .franja-datos > div + div { border-left: 2px solid var(--borde); }
 .franja-datos .cifra { font-size: 72px; }

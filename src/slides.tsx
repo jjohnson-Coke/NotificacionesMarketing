@@ -1,7 +1,7 @@
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import {
-  asIs, FECHA_PLACEHOLDER, FECHA_VALIDACION, journey, lineaDelTiempo, portada, toBe,
+  asIs, datos, FECHA_PLACEHOLDER, FECHA_VALIDACION, journey, lineaDelTiempo, portada, toBe,
 } from './content';
 import {
   CountUp, EASE, Encabezado, IconoAncla, IconoCheck, IconoSiguiente, item, SlideFrame, Sobre, stagger,
@@ -83,28 +83,77 @@ export function AsIs() {
 
 /* =============================== 3 · To Be =============================== */
 const AREA_W = 700;
-const SOBRE = 76;
+const SOBRE = 64;
 const SOBRE_H = Math.round(SOBRE * 0.72);
-const SUELTOS: [number, number][] = [
-  [24, 14], [190, 0], [356, 42], [540, 8], [612, 96],
-  [96, 114], [270, 144], [452, 122], [560, 190], [150, 200],
-];
+const PASO = (AREA_W - SOBRE) / 5;
+const FILAS = { folleto: 34, asesor: 184 }; // y de los sobres de cada fila
+const GRIS = '#A9B1BE';
+
+function FilaSobres({ y, n, etiqueta, encendido, brillo }: {
+  y: number; n: number; etiqueta: string; encendido: (i: number) => boolean; brillo?: (i: number) => boolean;
+}) {
+  return (
+    <>
+      <span style={{ position: 'absolute', left: 0, top: y - 34, fontSize: 20, fontWeight: 600, color: 'rgba(255,255,255,0.8)' }}>
+        {etiqueta}
+      </span>
+      <div
+        style={{
+          position: 'absolute', left: SOBRE / 2, width: (n - 1) * PASO, top: y + SOBRE_H / 2 - 2, height: 4,
+          borderRadius: 2, background: 'linear-gradient(90deg, #00A9CE, #1DD2DD)',
+        }}
+      />
+      {Array.from({ length: n }, (_, i) => {
+        const on = encendido(i);
+        const glow = brillo?.(i);
+        return (
+          <div key={i} style={{ position: 'absolute', left: i * PASO, top: y, width: SOBRE, textAlign: 'center' }}>
+            <div style={{ filter: glow ? 'drop-shadow(0 0 14px rgba(29,210,221,0.85))' : 'none', transition: 'filter .4s' }}>
+              <Sobre size={SOBRE} fill={glow ? '#1DD2DD' : on ? '#00A9CE' : GRIS} stroke="#1A2340" />
+            </div>
+            <div style={{ fontSize: 22, fontWeight: 700, marginTop: 6, color: on || glow ? '#fff' : 'rgba(255,255,255,0.6)', transition: 'color .35s' }}>
+              {i + 1}
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+// (cast: los tipos de framer-motion 11 chocan con el atributo SVG «pathLength»)
+const TRAZO = {
+  off: { pathLength: 0, opacity: 0, transition: { duration: 0.2 } },
+  on: { pathLength: 1, opacity: 1, transition: { duration: 0.6, ease: EASE } },
+} as unknown as Variants;
 
 function FlujoSobres() {
-  const [fase, setFase] = useState<'suelto' | 'flujo'>('suelto');
-  const t = useRef<number>();
+  const a = toBe.animacion;
+  const nF = datos.toBe.folleto.correos;
+  const nA = datos.toBe.asesor.correos;
+  const iFinal = datos.toBe.correoAsesorTrasCta - 1;
+  // paso 0: reposo · 1–6: se encienden los sobres del folleto · 7: flecha · 8: se ilumina el correo 4 de asesor
+  const [paso, setPaso] = useState(0);
+  const timers = useRef<number[]>([]);
   const correr = useCallback(() => {
-    window.clearTimeout(t.current);
-    setFase('suelto');
-    t.current = window.setTimeout(() => setFase('flujo'), 1000);
-  }, []);
-  useEffect(() => { correr(); return () => window.clearTimeout(t.current); }, [correr]);
+    timers.current.forEach((t) => window.clearTimeout(t));
+    setPaso(0);
+    const base = 700;
+    const ts = Array.from({ length: nF }, (_, i) => window.setTimeout(() => setPaso(i + 1), base + i * 320));
+    const tFlecha = base + nF * 320 + 150;
+    ts.push(window.setTimeout(() => setPaso(nF + 1), tFlecha));
+    ts.push(window.setTimeout(() => setPaso(nF + 2), tFlecha + 700));
+    timers.current = ts;
+  }, [nF]);
+  useEffect(() => { correr(); return () => timers.current.forEach((t) => window.clearTimeout(t)); }, [correr]);
 
-  const n = toBe.animacion.hasta;
-  const paso = (AREA_W - SOBRE) / (n - 1);
-  const yFlujo = 80;
-  const destino = (i: number) => (i < n ? i : 1 + ((i - n) % (n - 2)));
-  const enFlujo = fase === 'flujo';
+  const flecha = paso >= nF + 1;
+  const final = paso >= nF + 2;
+  const numero = paso === 0 ? a.desde : final ? a.hasta : Math.min(paso, nF);
+
+  const yF = FILAS.folleto + SOBRE_H / 2;
+  const yA = FILAS.asesor + SOBRE_H / 2;
+  const xFinal = iFinal * PASO + SOBRE + 6;
 
   return (
     <motion.div
@@ -112,63 +161,62 @@ function FlujoSobres() {
       className="panel-navy flow-panel"
       onClick={correr}
       role="img"
-      aria-label={`${toBe.animacion.desde} ${toBe.animacion.leyendaAntes} → ${n} ${toBe.animacion.leyendaDespues}`}
+      aria-label={`${a.leyendaAntes} → ${a.leyendaDespues}. ${a.filaFolleto}. ${a.filaAsesor}. ${a.flecha}.`}
     >
-      <span className="pista">{toBe.animacion.pistaRepetir}</span>
+      <span className="pista">{a.pistaRepetir}</span>
       <div className="flow-area" style={{ marginTop: 40 }}>
-        {/* Línea del flujo */}
-        <motion.div
+        <FilaSobres y={FILAS.folleto} n={nF} etiqueta={a.filaFolleto} encendido={(i) => paso >= i + 1} />
+        <FilaSobres
+          y={FILAS.asesor} n={nA} etiqueta={a.filaAsesor}
+          encendido={() => false} brillo={(i) => final && i === iFinal}
+        />
+        {/* Flecha curva: sobre 6 del folleto → sobre 4 de asesor */}
+        <svg width={AREA_W + 40} height={300} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', pointerEvents: 'none' }} aria-hidden="true">
+          <motion.path
+            d={`M ${AREA_W + 2} ${yF} C ${AREA_W + 62} ${yF + 14}, ${AREA_W - 60} ${yA}, ${xFinal + 8} ${yA}`}
+            fill="none" stroke="#1DD2DD" strokeWidth={3} strokeLinecap="round"
+            variants={TRAZO}
+            initial={false}
+            animate={flecha ? 'on' : 'off'}
+          />
+          <motion.polygon
+            points={`${xFinal},${yA} ${xFinal + 14},${yA - 8} ${xFinal + 14},${yA + 8}`}
+            fill="#1DD2DD"
+            initial={false}
+            animate={{ opacity: flecha ? 1 : 0 }}
+            transition={{ duration: 0.2, delay: flecha ? 0.5 : 0 }}
+          />
+        </svg>
+        <motion.span
           style={{
-            position: 'absolute', left: SOBRE / 2, width: AREA_W - SOBRE, top: yFlujo + SOBRE_H / 2 - 2, height: 4,
-            borderRadius: 2, background: 'linear-gradient(90deg, #00A9CE, #1DD2DD)', transformOrigin: '0 50%',
+            position: 'absolute', left: iFinal * PASO + SOBRE / 2, top: FILAS.asesor - 40, transform: 'translateX(-50%)',
+            fontSize: 18, fontWeight: 800, color: '#1A2340', background: '#1DD2DD', padding: '2px 10px', borderRadius: 999, whiteSpace: 'nowrap',
           }}
           initial={false}
-          animate={{ scaleX: enFlujo ? 1 : 0, opacity: enFlujo ? 1 : 0 }}
-          transition={{ duration: 0.8, delay: enFlujo ? 0.7 : 0, ease: EASE }}
-        />
-        {/* Números 1–6 bajo cada sobre */}
-        {Array.from({ length: n }, (_, i) => (
-          <motion.span
-            key={`n${i}`}
-            style={{
-              position: 'absolute', left: i * paso, width: SOBRE, top: yFlujo + SOBRE_H + 18, textAlign: 'center',
-              fontSize: 22, fontWeight: 700, color: 'rgba(255,255,255,0.8)',
-            }}
-            initial={false}
-            animate={{ opacity: enFlujo ? 1 : 0 }}
-            transition={{ duration: 0.4, delay: enFlujo ? 1.0 + i * 0.06 : 0 }}
-          >
-            {i + 1}
-          </motion.span>
-        ))}
-        {SUELTOS.map(([x, y], i) => {
-          const d = destino(i);
-          const sobra = i >= n;
-          return (
-            <motion.div
-              key={i}
-              style={{ position: 'absolute', left: 0, top: 0 }}
-              initial={{ x, y, opacity: 1, scale: 1 }}
-              animate={
-                enFlujo
-                  ? { x: d * paso, y: yFlujo, opacity: sobra ? 0 : 1, scale: sobra ? 0.7 : 1 }
-                  : { x, y, opacity: 1, scale: 1 }
-              }
-              transition={{ duration: enFlujo ? 1.05 : 0.5, delay: enFlujo ? i * 0.04 : 0, ease: EASE }}
-            >
-              <Sobre size={SOBRE} fill={enFlujo && !sobra ? '#00A9CE' : '#A9B1BE'} stroke="#1A2340" />
-            </motion.div>
-          );
-        })}
+          animate={{ opacity: final ? 1 : 0 }}
+          transition={{ duration: 0.35 }}
+        >
+          {a.etiquetaCorreoFinal}
+        </motion.span>
+        <motion.span
+          style={{ position: 'absolute', right: 0, top: 268, fontSize: 20, fontWeight: 700, color: '#1DD2DD', whiteSpace: 'nowrap' }}
+          initial={false}
+          animate={{ opacity: flecha ? 1 : 0 }}
+          transition={{ duration: 0.4, delay: flecha ? 0.3 : 0 }}
+        >
+          {a.flecha}
+        </motion.span>
       </div>
       <div className="flow-numero">
         <div className="cifra">
-          <CountUp value={enFlujo ? n : toBe.animacion.desde} from={toBe.animacion.desde} delay={0.1} duration={1.1} />
+          <motion.span key={numero} style={{ display: 'inline-block' }} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
+            {numero}
+          </motion.span>
         </div>
         <div className="leyenda-flujo">
-          <span style={{ color: '#fff', opacity: enFlujo ? 0.6 : 1, fontWeight: enFlujo ? 500 : 700 }}>{toBe.animacion.leyendaAntes}</span>
+          <span style={{ color: '#fff', opacity: paso > 0 ? 0.6 : 1, fontWeight: paso > 0 ? 500 : 700 }}>{a.leyendaAntes}</span>
           <span style={{ color: '#1DD2DD', padding: '0 12px' }}>→</span>
-          <span style={{ color: '#fff', opacity: enFlujo ? 1 : 0.6, fontWeight: enFlujo ? 700 : 500 }}>{toBe.animacion.leyendaDespues}</span>
+          <span style={{ color: '#fff', opacity: paso > 0 ? 1 : 0.6, fontWeight: paso > 0 ? 700 : 500 }}>{a.leyendaDespues}</span>
         </div>
       </div>
     </motion.div>
